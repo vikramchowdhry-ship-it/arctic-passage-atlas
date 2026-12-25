@@ -202,7 +202,7 @@ REELS: dict[int, list[tuple[str, str, str, str, str]]] = {
 
 
 def run(*args: str) -> None:
-    result = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], capture_output=True, text=True)
+    result = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], capture_output=True, text=True, check=False)
     if result.returncode:
         raise RuntimeError(result.stderr[-1500:])
 
@@ -264,13 +264,19 @@ def render_segment(tag: str, kind: str, src: str, caption: str, credit: str, len
         lines = [
             "drawbox=x=0:y=0:w=iw:h=ih:color=0x071521:t=fill",
             f"drawtext=fontfile='{FONT_BOLD}':text='Arctic Passage Atlas':fontsize=78:fontcolor=white:x=(w-text_w)/2:y=h*0.30",
-            f"drawtext=fontfile='{FONT_BOLD}':textfile='{textfile(tag + 'c', caption)}':fontsize=72:fontcolor=0x7bdff2:"
-            f"line_spacing=16:x=(w-text_w)/2:y=h*0.42",
+            (
+                f"drawtext=fontfile='{FONT_BOLD}':textfile='{textfile(tag + 'c', caption)}':fontsize=72:fontcolor=0x7bdff2:"
+                f"line_spacing=16:x=(w-text_w)/2:y=h*0.42"
+            ),
             f"drawtext=fontfile='{FONT_BOLD}':text='{URL}':fontsize=64:fontcolor=0xffb454:x=(w-text_w)/2:y=h*0.62",
-            f"drawtext=fontfile='{FONT}':text='Open-source Arctic data by Maheep Chowdhary':fontsize=36:fontcolor=0xcfe3f0:"
-            f"x=(w-text_w)/2:y=h*0.70",
-            f"drawtext=fontfile='{FONT}':text='Not for navigation. Not a surveillance system.':fontsize=32:fontcolor=0x9fb7c6:"
-            f"x=(w-text_w)/2:y=h*0.75",
+            (
+                f"drawtext=fontfile='{FONT}':text='Open-source Arctic data by Maheep Chowdhary':fontsize=36:fontcolor=0xcfe3f0:"
+                f"x=(w-text_w)/2:y=h*0.70"
+            ),
+            (
+                f"drawtext=fontfile='{FONT}':text='Not for navigation. Not a surveillance system.':fontsize=32:fontcolor=0x9fb7c6:"
+                f"x=(w-text_w)/2:y=h*0.75"
+            ),
             "fade=t=in:st=0:d=0.2,format=yuv420p",
         ]
         run("-f", "lavfi", "-i", f"color=c=0x071521:s={W}x{H}:r={FPS}", "-vf", ",".join(lines), "-t", f"{length:.3f}", "-an", str(out))
