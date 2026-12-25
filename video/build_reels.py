@@ -246,13 +246,13 @@ def render_segment(tag: str, kind: str, src: str, caption: str, credit: str, len
     final = ",fade=t=in:st=0:d=0.12,format=yuv420p"
     if kind == "clip":
         path = RAW / src
-        # Stretch up to 1.35x slower to fill the segment, then hold the last frame.
+        # Stretch up to 1.35x slower to fill the segment, then hold the last frame for the rest (-t trims it).
         factor = max(1.0, min(1.35, length / duration(path)))
-        vf = f"setpts={factor}*PTS,{fit},fps={FPS},tpad=stop_mode=clone:stop_duration=3{suffix}{final}"
+        vf = f"setpts={factor}*PTS,{fit},fps={FPS},tpad=stop_mode=clone:stop_duration={length:.3f}{suffix}{final}"
         run("-i", str(path), "-vf", vf, "-t", f"{length:.3f}", "-an", "-r", str(FPS), str(out))
     elif kind == "video":
         path = ASSETS / src
-        vf = f"{fit},fps={FPS},tpad=stop_mode=clone:stop_duration=3{suffix}{final}"
+        vf = f"{fit},fps={FPS},tpad=stop_mode=clone:stop_duration={length:.3f}{suffix}{final}"
         run("-i", str(path), "-vf", vf, "-t", f"{length:.3f}", "-an", "-r", str(FPS), str(out))
     elif kind in ("still", "shot"):
         path = (ASSETS if kind == "still" else SHOTS) / src
